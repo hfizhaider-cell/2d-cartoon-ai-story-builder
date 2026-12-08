@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI 2D Cartoon Story & Video Prompt Builder</title>
+<style>
+:root{--ink:#241a12;--orange:#ff6b2b;--yellow:#ffc93c;--paper:#fffaf0;--muted:#6f6153;--green:#19a968;--blue:#eaf6ff}
+*{box-sizing:border-box}body{margin:0;background:#fff3dc;color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:#241a12;color:white;padding:22px 16px}header .wrap,main{max-width:1050px;margin:auto}
+h1{margin:0;font-size:clamp(24px,5vw,38px)}header p{margin:8px 0 0;color:#f9dfb8}
+main{padding:18px 14px 55px}.card{background:white;border:3px solid var(--ink);border-radius:22px;padding:20px;margin:16px 0;box-shadow:4px 4px 0 var(--ink)}
+h2{font-size:24px;margin:0 0 14px}.step{display:inline-block;background:var(--yellow);border:2px solid var(--ink);border-radius:999px;padding:5px 11px;font-size:12px;font-weight:900;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.field{display:flex;flex-direction:column;gap:6px;margin:9px 0}.field label{font-weight:800;font-size:14px}
+input,select,textarea{width:100%;padding:12px;border:2px solid #b9a997;border-radius:12px;font:inherit;background:#fff;min-width:0}textarea{min-height:125px;resize:vertical}
+button,.btn{border:2px solid var(--ink);border-radius:12px;padding:11px 16px;font-weight:900;font-size:14px;background:var(--yellow);color:var(--ink);cursor:pointer;box-shadow:2px 2px 0 var(--ink)}
+button.secondary{background:white}button.green{background:#19b46a;color:white}button.dark{background:var(--ink);color:white}button:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.muted{color:var(--muted);font-size:13px;line-height:1.5}.hidden{display:none!important}
+.notice{background:#fff3c7;border-left:5px solid var(--orange);padding:12px;border-radius:10px;margin:12px 0;font-size:14px}
+.topic{border:2px solid #ddd0bf;border-radius:13px;padding:12px;background:#fffdf8;display:flex;gap:10px;align-items:flex-start;margin:8px 0}
+.topic input{width:auto;margin-top:4px}.topic strong{display:block}.pill{display:inline-block;padding:4px 9px;border-radius:999px;background:#f3eee7;font-size:12px;font-weight:800}
+pre,.prompt{white-space:pre-wrap;overflow-wrap:anywhere;background:#fffaf0;border:1px solid #e2d4c3;border-radius:12px;padding:14px;font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px;border:1px solid #e3d7c9;text-align:left;vertical-align:top}th{background:#ffc93c}
+.clip{border:2px solid var(--ink);border-radius:16px;margin:12px 0;overflow:hidden}.clip summary{padding:13px;background:#fff1c8;font-weight:900;cursor:pointer}.clip .inside{padding:12px}
+.small{font-size:12px}.success{color:#087a43;font-weight:900}.warning{color:#9b4a00;font-weight:900}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:18px}
+@media(max-width:600px){.card{padding:15px;border-radius:17px}h2{font-size:21px}button{flex:1}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>🎬 2D Cartoon Video Prompt Builder</h1><p>AI story ideas + Master File Auto-Split, Character Lock aur Full Clip Prompt workflow</p></div></header>
+<main>
+<section class="card" id="step1">
+  <span class="step">STEP 1 · VIDEO SETUP</span><h2>Cartoon video banane se pehle 3 baatein bataiye</h2>
+  <div class="grid">
+    <div class="field"><label for="format">1. Video kis size mein banegi?</label><select id="format"><option value="">Select format</option><option value="9:16 vertical">9:16 — Shorts / Reels / TikTok</option><option value="16:9 horizontal">16:9 — YouTube</option></select></div>
+    <div class="field"><label for="tool">2. Kaunsa AI video tool use karte hain?</label><input id="tool" placeholder="Jaise Veo, Kling, Runway, Pika, Sora, Meta AI"></div>
+    <div class="field"><label for="clipLen">Ek clip maximum kitne second ki banti hai?</label><select id="clipLen"><option value="">Select seconds</option><option>5</option><option>8</option><option>10</option><option>15</option><option>20</option></select></div>
+    <div class="field"><label for="totalLen">3. Poori video kitne second ki chahiye?</label><input id="totalLen" type="number" min="1" placeholder="Jaise 30 ya 60"></div>
+  </div>
+  <div class="actions"><button id="continueSetup">Aage Badhein →</button></div><p class="muted">Teeno jawab zaroori hain. Koi jawab adhura hua to sirf wahi poocha jayega.</p>
+</section>
+
+<section class="card hidden" id="step2">
+  <span class="step">STEP 2 · SCRIPT</span><h2>Kya aapke paas apni script hai?</h2>
+  <div class="actions"><button id="hasScript">Haan, meri script hai</button><button class="secondary" id="noScript">Nahi, story idea chahiye</button></div>
+  <div id="scriptBox" class="hidden">
+    <div class="field"><label>Apni script yahan paste karein</label><textarea id="scriptInput" placeholder="Script yahan paste karein. Dialogue ho to naam ke saath likhein, jaise: Chintu: Aaj main..."></textarea></div>
+    <div class="field"><label>Ya TXT / MD file upload karein</label><input type="file" id="scriptFile" accept=".txt,.md,text/plain,text/markdown"></div>
+    <div class="actions"><button id="useScript">Script taiyaar hai →</button></div>
+    <p class="muted">Script ke shabd, order aur meaning nahi badle jayenge. DOCX/PDF ko yahan paste kar dein; is standalone HTML mein TXT/MD upload supported hai.</p>
+  </div>
+  <div id="ideasBox" class="hidden">
+    <div class="grid">
+      <div class="field"><label>Story category chunein</label><select id="category"><option value="Funny">Funny / Comedy</option><option value="Sad">Sad / Emotional</option><option value="Love">Love / Friendship</option><option value="Moral">Moral / Inspirational</option><option value="Islamic">Islamic / Akhlaq</option><option value="Horror">Horror / Spooky (family-friendly)</option><option value="Adventure">Adventure</option><option value="Historical">Historical</option><option value="Romantic">Romantic (young adults only)</option></select></div>
+      <div class="field"><label>Kahani kis zaban mein ho?</label><select id="storyLanguage"><option>Hindi</option><option>Urdu</option><option>English</option><option>Hinglish</option></select></div>
+      <div class="field"><label>Kis ke liye kahani?</label><select id="storyAudience"><option>Family-friendly, all ages</option><option>Children, simple language</option><option>Teenagers and adults</option><option>Adults, clean content</option></select></div>
+    </div>
+    <div class="field"><label>Koi khaas theme ya character? (optional)</label><input id="storySeed" placeholder="Jaise: ek gareeb ladka, school ki shararat, gaon ki kahani..."></div>
+    <div class="actions"><button class="green" id="newTopics">✨ AI se 12 naye story ideas banwayein</button></div>
+    <div id="aiStatus" class="muted" aria-live="polite">AI ideas banane ke liye button dabayein. Internet connection zaroori hai.</div>
+    <div id="topicList"></div>
+    <p class="muted">Kisi idea par tap karte hi AI poori script likhega. Script pehle aapko dikhayi jayegi; aapki manzoori ke bina video prompts nahi banenge.</p>
+  </div>
+</section>
+
+<section class="card hidden" id="step3">
+  <span class="step">STEP 3 · SCRIPT APPROVAL</span><h2>Script dekhein aur zaroori badlav karein</h2>
+  <div id="draftMeta" class="muted"></div>
+  <div class="field"><label>Script (approval se pehle edit kar sakte hain)</label><textarea id="draftScript"></textarea></div>
+  <div class="notice">Abhi sirf script hai — clip prompts nahi. Script pasand aaye to “Haan, prompts banao” dabayein. Agar badlav chahiye to upar script edit karein.</div>
+  <div class="actions"><button class="green" id="approveScript">Haan, prompts banao →</button><button class="secondary" id="backScript">Script dobara chunein</button></div>
+</section>
+
+<section class="card hidden" id="step4">
+  <span class="step">STEP 4 · CHARACTER & STYLE</span><h2>Character Bible aur video details</h2>
+  <div class="grid">
+    <div class="field"><label>Kahani type</label><select id="storyType"><option>Single script</option><option>Series — same characters</option></select></div>
+    <div class="field"><label>Mood</label><select id="mood"><option>Funny</option><option>Sad</option><option>Scary</option><option>Heartwarming</option><option>Suspense</option><option>Action</option><option>Magical</option><option>Moral</option><option>Angry</option><option>Mix</option></select></div>
+    <div class="field"><label>Dialogue language</label><select id="language"><option>Hindi</option><option>Hinglish</option><option>Urdu</option><option>English</option></select></div>
+    <div class="field"><label>Popup text chahiye?</label><select id="popup"><option>Haan</option><option>Nahi</option></select></div>
+    <div class="field"><label>Background music</label><select id="music"><option>Haan</option><option>Nahi</option></select></div>
+    <div class="field"><label>Reference video / style note (optional)</label><input id="reference" placeholder="Apna style ya reference describe karein"></div>
+  </div>
+  <h3>Character Bible — har clip mein poori description repeat hogi</h3>
+  <div class="grid">
+    <div class="field"><label>Character 1 ka naam</label><input id="char1" value="Chhotu"></div>
+    <div class="field"><label>Age look</label><input id="age1" value="Child, about 7 years"></div>
+    <div class="field"><label>Face</label><input id="face1" value="Round cute face, big expressive brown eyes, small nose, rosy cheeks"></div>
+    <div class="field"><label>Hair</label><input id="hair1" value="Short black messy hair with one curl"></div>
+    <div class="field"><label>Skin tone</label><input id="skin1" value="Warm wheatish skin tone"></div>
+    <div class="field"><label>Outfit — kahani mein kabhi nahi badlega</label><input id="outfit1" value="Bright orange t-shirt, navy blue shorts, red sneakers"></div>
+    <div class="field"><label>Accessories / body</label><input id="access1" value="No accessories; small slightly chubby body"></div>
+    <div class="field"><label>Personality / voice</label><input id="voice1" value="Mischievous, bouncy movement, high-pitch cheeky voice"></div>
+    <div class="field"><label>Character 2 (optional)</label><input id="char2" placeholder="Jaise Mummy"></div>
+    <div class="field"><label>Character 2 full look (face, hair, outfit, voice)</label><input id="look2" placeholder="Full description, outfit never changes"></div>
+  </div>
+  <div class="notice">Default visual style: clean 2D cartoon animation, smooth thick outlines, bright saturated colours, soft cel shading, expressive faces and bouncy movement. Kisi real celebrity, brand ya copyrighted character ki exact shakal nahi banegi.</div>
+  <div class="actions"><button class="green" id="generate">Full Master Prompts Generate Karein</button></div>
+</section>
+
+<section class="card hidden" id="output">
+  <span class="step">MASTER FILE OUTPUT</span><h2>Spelling Report → Coverage → Character Bible → Clip Prompts</h2>
+  <div id="summary"></div>
+  <h3>1. Spelling Correction Report</h3><div id="spelling" class="notice"></div>
+  <h3>2. Script Coverage Table</h3><div style="overflow-x:auto" id="coverage"></div>
+  <h3>3. Character Bible</h3><pre id="bible"></pre>
+  <h3>4. Master Clip Prompts</h3><div id="clips"></div>
+  <h3>5. Final Check</h3><div id="finalCheck"></div>
+  <div class="actions"><button class="dark" id="copyAll">Sabhi Prompts Copy Karein</button><button id="downloadTxt">TXT Download</button><button class="secondary" id="editAgain">Script / Setup Edit Karein</button></div>
+</section>
+<footer>Master File workflow · Prompts English mein, dialogue aapki chuni hui language mein · Character continuity locked</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let setup={},scriptText="",topicRound=0,allPrompts=[],outputText="";
+const baseTopics={
+ Funny:["Dadi ka Smart TV: dadi ko remote samajh nahi aata aur voice command se galat channel ka hungama.","Pappu ka Gubbara Mission: gubbare pakad kar udne ka sapna aur funny landing.","Chhotu ki Chalaki: exam mein chalaki ulti padti hai aur teacher ka mazedaar reaction.","Nalayak Alarm Clock: alarm band karne ke chakkar mein poora ghar uth jaata hai.","Bhoot se Dosti: andhere kamre ka bhoot khud Chhotu se darr jaata hai.","Online Class ka Hungama: mute samajh kar bachcha sab kuch bol deta hai.","Jadui Lunchbox: dabba khulte hi ajeeb khane nikalte hain.","Papa ka Dance Challenge: papa ka dance video viral hone ka funny twist.","Smart Bandar: bandar mobile se ghar walon ko pareshan karta hai.","Galat Gift: birthday par sabko ek hi ajeeb gift milta hai.","Chashme ka Kamaal: chashma pehente hi sab kuch ulta dikhta hai.","Chai ka Robot: ghar ka robot chai banate-banate kitchen bhar deta hai."],
+ Sad:["Ek Roti ki Keemat: ek bacha apni roti bhookhe kutte ke bachche se baant leta hai.","Dada ji ka Intezaar: pota school se lautne tak dada ji raasta dekhte hain.","Bichhda Dost: do pakke dost mein se ek ka parivaar shehar chhod deta hai.","Purana Khilona: bachcha apna pasandida khilona chhote dost ko de deta hai.","Maa ki Chitthi: door rehne wali maa ka khat bachche ko himmat deta hai.","Chhota Paudha: bachcha roz paudhe ko paani deta hai aur uski yaad sambhalta hai.","Khali Jhoola: dada ji purane din yaad karte hain.","Gum Hua Puppy: bachche ki madad se puppy ghar laut aata hai.","Aakhri Tasveer: parivaar purani photo dekhkar yaadein baantta hai.","Nayi Kitaab: bachchi apni kitaab dost ke saath share karti hai.","Barish ka Din: ek chhata do ajnabi doston ko kareeb laata hai.","Chhoti Si Madad: anjaan ki madad se poore mohalle mein khushi failti hai."],
+ Love:["Do Ajnabi aur Ek Chhatri: barish mein do young adults ki pehli mulaqat.","Maa ka Pyaar: maa raat bhar jaag kar bete ki padhai mein saath deti hai.","Bachpan ka Dost, Zindagi ka Saath: bade hokar do dost dobara milte hain.","Library ki Mulaqat: do young adults ek hi kitaab lene aate hain.","Chai aur Muskurahat: roz chai ki dukaan par milne wale do log dost bante hain.","Gum Hua Khत: ek purana khat do dilon ko mila deta hai.","Eid ki Mithai: padosi ek doosre ke liye mithai laate hain.","Train ka Safar: safar mein do young adults ki pyari dosti hoti hai.","Phoolon ka Vaada: ek chhota sa phool yaadgaar ban jaata hai.","Purani Diary: diary ke panne ek adhuri kahani poori karte hain.","Barish ki Yaad: saalon baad wahi chhatri phir milti hai.","Ek Muskurahat: roz ki ek muskurahat se dosti shuru hoti hai."],
+ Historical:["Akbar aur Birbal ki Khichdi: mashhoor lok-katha ka cartoon roop.","Shivaji Maharaj ke Bachpan ki Himmat: kile aur doston ke saath saahas ki seekh.","Maharana Pratap aur Chetak ki Wafadari: malik aur ghode ke rishte ki kahani, bina hinsa.","Rani Lakshmibai ka Saahas: itihaas se prerit himmat aur zimmedari ki kahani.","Birbal ki Soojh-Boojh: ek mushkil sawaal ka samajhdari se jawab.","Ashoka ka Badlav: daya aur shanti ki seekh par aadharit kahani.","Purane Qile ka Raaz: itihaas se prerit ek kalpanik khoj.","Nalanda ka Vidyarthi: gyaan aur mehnat ki kahani.","Vikram aur Betaal ki Paheli: family-friendly paheli ka cartoon roop.","Raja ka Nyay: ek raja sabki baat sunkar insaaf karta hai.","Purane Bazaar ka Hunar: ek karigar ki kala sabko prerit karti hai.","Yatra ka Sandesh: itihaas se prerit ek kalpanik safar."]
+};
+const freshTopics={
+ Funny:["Golu ka Invisible Remote: remote khojne ke chakkar mein TV khud hi bolne lagta hai.","Billi ki Birthday Party: ghar ki billi apni party ka intezam khud kar leti hai.","Chintu ka Robot Dost: robot har baat ka literal matlab nikal kar hungama karta hai.","Papa ka Password: papa apna hi password bhool kar sabse madad maangte hain.","Ulta Homework: bachcha homework karta hai aur teacher use ghar ka kaam de deti hain.","Bhukha Monster: almari ka monster sirf parathe maangta hai.","Nani ka Fitness App: app ki awaaz sunkar nani poore ghar ko exercise karwati hain.","Cycle ka Horn: cycle ka horn itna funny hai ki sab hans padte hain.","Selfie ka Chakkar: ek selfie lene mein poora picnic group idhar-udhar ho jaata hai.","Bachche ka Interview: chhota bachcha papa ka interview lene lagta hai.","Jadui Joota: joota har baar galat jagah le jaata hai.","Sone Wala Alarm: alarm khud band hokar sone lagta hai."],
+ Sad:["Adhoora Khilona: bachcha apne dost ka toota khilona milkar theek karta hai.","Chitthi Wala Ped: ek purane ped par latki chitthiyan parivaar ko jodti hain.","Chhoti Si Bachat: bachchi apni gullak se kisi ki madad karti hai.","Dost ki Kursi: school mein khaali kursi ek dost ki yaad dilati hai.","Baarish ka Aakhri Din: do dost bichhadne se pehle yaadein banate hain.","Mitti ka Ghar: bachcha apne dada ke saath mitti ka ghar banata hai.","Gumshuda Patang: patang ke saath ek pyari yaad laut aati hai.","Purani Ghadi: dada ki ghadi se parivaar ko waqt ki keemat samajh aati hai.","Chhoti Madad: ek anjaan ki madad se udaas din badal jaata hai.","Khidki ka Diya: ek chhota diya andhere ghar mein umeed jagata hai.","School ka Pehla Din: naya bachcha ek akela dost bana leta hai.","Aakhri Aam: bachcha apna pasandida aam kisi aur ko de deta hai."],
+ Love:["Kitaab Mein Phool: ek purana phool do young adults ko yaad dilata hai.","Chhat Par Chand: padosi chhat par baat karte-karte dost ban jaate hain.","Coffee ka Cup: galti se badla hua cup ek pyari mulaqat ban jaata hai.","Station ki Mulaqat: do dost saalon baad station par milte hain.","Patang ka Dhaga: ek patang do padosiyon ko milwati hai.","Ghar Wapsi: safar se lauta dost ek khaas surprise paata hai.","Muskurata Khat: ek chhota note roz ki mulaqat ka sabab banta hai.","Phoolon Wali Gali: ek florist ki dukaan par do log milte hain.","Purani Tasveer: ek tasveer do purane doston ko phir milati hai.","Library Card: ek hi kitaab issue karne se dosti shuru hoti hai.","Chhata Wapas: udhaar diya chhata ek aur mulaqat karwata hai.","Diwali ki Roshni: padosi milkar ek doosre ka ghar roshan karte hain."],
+ Historical:["Birbal ka Nyay: ek paheli se sachchai saamne aati hai.","Qile ka Sipahi: ek imaandar sipahi zimmedari nibhaata hai.","Rani ka Faisla: ek rani samajhdari se gaon ka vivaad suljhati hai.","Purane Sikkey ka Raaz: ek sikka itihaas ki kahani sunata hai.","Gurukul ki Seekh: ek vidyarthi mehnat aur vinamrata seekhta hai.","Karigar ka Hunar: ek shilpkar apni kala se sabko prerit karta hai.","Ashoka ka Sandesh: daya aur shanti ka paigham door tak pahunchta hai.","Chetak ki Wafadari: ek ghoda apne saathi ke prati wafadari dikhata hai.","Purani Pustakalaya: kitaabon mein chhupa ek itihaasik sandesh milta hai.","Raja aur Kisaan: ek kisaan apni samajhdari se raja ko seekh deta hai.","Samundari Vyapari: purane daur ka ek vyapari imaandari chunta hai.","Veer Balak ki Himmat: ek kalpanik yuva mushkil mein logon ki madad karta hai."]
+};
+function show(id){$(id).classList.remove("hidden")}function hide(id){$(id).classList.add("hidden")}
+$("continueSetup").onclick=()=>{
+ const f=$("format").value,t=$("tool").value.trim(),c=+$("clipLen").value,d=+$("totalLen").value;
+ if(!f||!t||!c||!d){alert("Kripya video format, AI tool, clip seconds aur total video seconds — chaaron details bharein. Pehle teen sawalon mein tool aur clip seconds ek hi sawal ka hissa hain.");return}
+ setup={format:f,tool:t,clip:c,total:d};show("step2");$("step2").scrollIntoView({behavior:"smooth"});
+};
+$("hasScript").onclick=()=>{show("scriptBox");hide("ideasBox")};
+$("noScript").onclick=()=>{hide("scriptBox");show("ideasBox");renderTopics()};
+$("scriptFile").onchange=async e=>{const file=e.target.files[0];if(file){if(!/\.(txt|md)$/i.test(file.name)){alert("Is HTML mein TXT/MD upload supported hai. DOCX/PDF ka text copy karke box mein paste karein.");return}$("scriptInput").value=await file.text()}};
+$("useScript").onclick=()=>{const s=$("scriptInput").value.trim();if(!s){alert("Pehle script paste ya upload karein.");return}scriptText=s;prepareDraft("Aapki di hui script")};
+$("category").onchange=()=>{topicRound=0;};
+$("newTopics").onclick=()=>{topicRound++;renderTopics()};
+async function callStoryAI(payload){
+ const res=await fetch("/api/generate-story",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+ const data=await res.json().catch(()=>({}));
+ if(!res.ok)throw new Error(data.error||`AI request failed (${res.status})`);
+ return data;
+}
+async function renderTopics(){
+ const cat=$("category").value,language=$("storyLanguage").value,audience=$("storyAudience").value,theme=$("storySeed").value.trim();
+ const btn=$("newTopics");btn.disabled=true;btn.textContent="AI ideas bana raha hai...";
+ $("aiStatus").textContent="AI aapke liye 12 bilkul naye ideas taiyar kar raha hai...";$("topicList").innerHTML="";
+ try{
+  const data=await callStoryAI({action:"ideas",category:cat,language,audience,theme,totalSeconds:setup.total||60,clipSeconds:setup.clip||8,videoTool:setup.tool||"AI video tool"});
+  const ideas=Array.isArray(data.ideas)?data.ideas:[];
+  if(!ideas.length)throw new Error("AI se valid ideas nahi mile. Dobara try karein.");
+  $("topicList").innerHTML=ideas.slice(0,12).map((t,i)=>`<label class="topic"><input type="radio" name="topic" value="${i}"><span><strong>${i+1}. ${escapeHtml(t.title||`Idea ${i+1}`)}</strong>${escapeHtml(t.summary||"")}</span></label>`).join("");
+  $("topicList").querySelectorAll("input").forEach(r=>r.onchange=()=>makeTopicScript(ideas[+r.value]));
+  $("aiStatus").innerHTML='<span class="success">✓ AI ne 12 naye ideas banaye.</span> Kisi ek idea ko select karein.';
+ }catch(err){
+  $("aiStatus").innerHTML=`<span class="warning">AI connect nahi hua: ${escapeHtml(err.message)}</span><br>Vercel par API key set hone aur deployment ke baad dobara try karein.`;
+ }
+ btn.disabled=false;btn.textContent="✨ AI se 12 naye story ideas banwayein";
+}
+async function makeTopicScript(topic){
+ const cat=$("category").value,language=$("storyLanguage").value,audience=$("storyAudience").value;
+ const status=$("aiStatus");status.textContent="AI selected idea par poori script likh raha hai...";
+ try{
+  const data=await callStoryAI({action:"script",category:cat,language,audience,theme:$("storySeed").value.trim(),ideaTitle:topic.title,ideaSummary:topic.summary,totalSeconds:setup.total||60,clipSeconds:setup.clip||8,videoTool:setup.tool||"AI video tool"});
+  scriptText=data.script||"";if(!scriptText.trim())throw new Error("AI ne script nahi bheji.");
+  status.innerHTML='<span class="success">✓ Script taiyar hai. Ab aap ise check aur edit kar sakte hain.</span>';
+  prepareDraft("AI Story: "+topic.title);
+ }catch(err){status.innerHTML=`<span class="warning">Script generate nahi hui: ${escapeHtml(err.message)}</span>`;}
+}
+function prepareDraft(meta){$("draftMeta").textContent=`${meta} · Target video: ${setup.total}s · ${setup.clip}s maximum per clip · ${setup.tool}`;$("draftScript").value=scriptText;show("step3");$("step3").scrollIntoView({behavior:"smooth"})}
+$("approveScript").onclick=()=>{scriptText=$("draftScript").value.trim();if(!scriptText){alert("Script khali hai.");return}show("step4");$("step4").scrollIntoView({behavior:"smooth"})};
+$("backScript").onclick=()=>{hide("step3");show("step2");$("step2").scrollIntoView({behavior:"smooth"})};
+function words(s){return (s.match(/\S+/g)||[]).length}
+function splitSentences(text){return text.replace(/\r/g,"").split(/(?<=[.!?।…])\s+|\n+/).map(x=>x.trim()).filter(Boolean)}
+function speedForMood(m){if(["Sad","Heartwarming"].includes(m))return {name:"Slow",wps:1.8,emotion:"emotional, gentle"};if(["Funny","Angry","Action"].includes(m))return {name:"Fast",wps:3.5,emotion:"energetic, expressive"};if(["Scary","Suspense"].includes(m))return {name:"Whisper/Slow",wps:1.3,emotion:"tense, suspenseful"};return {name:"Normal",wps:2.7,emotion:"clear, natural"}}
+function buildChunks(text,maxWords){const sentences=splitSentences(text),chunks=[];let cur="",count=0;for(const sentence of sentences){let n=words(sentence);if(n>maxWords){if(cur){chunks.push(cur);cur="";count=0}let parts=sentence.split(/,\s*/);let part="";for(const p of parts){if(words(part+" "+p)>maxWords&&part){chunks.push(part.trim());part=p}else part+=(part?", ":"")+p}if(part)chunks.push(part.trim());continue}if(count+n>maxWords&&cur){chunks.push(cur.trim());cur="";count=0}cur+=(cur?" ":"")+sentence;count+=n}if(cur)chunks.push(cur.trim());return chunks}
+function moodAssets(m){const map={
+ Funny:{sfx:"soft kitchen/street ambience; cartoon boing, slide-whistle, pop, squeaky reaction, sad-trombone on failure",music:"upbeat quirky pizzicato strings, ukulele or bouncy tuba, low under dialogue",popup:"bold comic burst, yellow/orange, OOPS! / WHAT?! / BOING!, quick pop-in and gentle screen shake"},
+ Sad:{sfx:"soft rain, slow clock tick, distant wind, gentle sigh, soft footsteps",music:"slow piano and soft violin, low volume under dialogue",popup:"no loud popup; soft white/grey emotional caption with slow fade"},
+ Heartwarming:{sfx:"soft chime, sparkle, birds chirping, gentle laugh, warm bell",music:"acoustic guitar, light flute and warm piano",popup:"soft glow, hearts/stars, AWW, gentle fade"},
+ Scary:{sfx:"creaky door, owl hoot, low drone, soft thunder, heartbeat, gulp",music:"low cello and eerie music-box, gentle volume",popup:"small red/white ? or ! flash; comic spooky only, no gore"},
+ Suspense:{sfx:"tick-tock, slow footsteps, heartbeat, rising tension swell, short stinger",music:"low pulsing strings with short pauses",popup:"question mark, clue zoom and dramatic freeze-frame"},
+ Action:{sfx:"whoosh, quick zoom, tyre-screech, cartoon bam, dust-cloud poof",music:"fast drums and energetic brass",popup:"ZOOM! / WHOOSH!, speed lines and controlled screen shake"},
+ Magical:{sfx:"sparkle, harp glissando, bell chimes, magic swoosh, portal hum",music:"dreamy harp, celesta and soft choir",popup:"purple/gold glitter, stars and glowing text"},
+ Moral:{sfx:"soft ding at lesson, page flip, idea bulb pop",music:"calm positive light piano",popup:"moral line large and clear in final clip, hold 3–6 seconds"},
+ Angry:{sfx:"steam whistle, foot stomp, table thump, grrr, soft thunder hit",music:"energetic low drums, drop volume under dialogue",popup:"red comic anger mark, steam from ears, HMPH!"}
+ };return map[m]||map.Funny}
+function makeBible(){let a=`${$("char1").value||"Character A"}: ${$("age1").value}; ${$("face1").value}; ${$("hair1").value}; ${$("skin1").value}; OUTFIT (NEVER CHANGES): ${$("outfit1").value}; ${$("access1").value}; personality and voice: ${$("voice1").value}; clean-shaven, no beard or moustache.`;let b=$("char2").value.trim()?`\n${$("char2").value}: ${$("look2").value||"Friendly expressive cartoon character; outfit must remain identical in every clip"}; clean-shaven, no beard or moustache.`:"";return a+b}
+function speakerFor(line){const m=line.match(/^([^:：]{1,28})[:：]\s*(.+)$/);return m?{speaker:m[1].trim(),dialogue:m[2].trim()}:{speaker:"Narrator",dialogue:line}}
+function timelineFor(dur,dialogueLines){const end=(dur-.5).toFixed(1),lines=[];let start=.5;let available=dur-1;const each=available/Math.max(1,dialogueLines.length);dialogueLines.forEach((l,i)=>{let s=start+i*each,e=Math.min(dur-.5,start+(i+1)*each-.2);lines.push(`${s.toFixed(1)}-${e.toFixed(1)}s: ${l.speaker} speaks; clear lip-sync and expressive action.`)});return `0.0-0.5s: Establish the setting, camera and character positions; no dialogue.\n${lines.join("\n")}\n${end}-${dur.toFixed(1)}s: Hold a clear reaction / continuation frame; popup and ending SFX if enabled.`}
+function generate(){const mood=$("mood").value,spd=speedForMood(mood),clip=setup.clip,available=clip-1,maxWords=Math.max(5,Math.floor(available*spd.wps));let chunks=buildChunks(scriptText,maxWords);
+ // If script has many short lines, preserve speaker labels and sentence order.
+ if(!chunks.length){alert("Script se clips nahi ban sake.");return}
+ const bible=makeBible(),assets=moodAssets(mood),popup=$("popup").value==="Haan",music=$("music").value==="Haan";
+ const totalWords=words(scriptText),clipRows=[],prompts=[];
+ chunks.forEach((chunk,i)=>{
+   const actualDuration=Math.min(clip,Math.max(2,Math.ceil(words(chunk)/spd.wps+1)));
+   const lines=chunk.split(/(?<=[.!?।])\s+|(?<=\n)/).map(x=>x.trim()).filter(Boolean).map(speakerFor);
+   const timed=lines.map((l,j)=>{const st=.5+j*((actualDuration-1)/Math.max(1,lines.length));const en=Math.min(actualDuration-.5,st+Math.max(1,(actualDuration-1)/Math.max(1,lines.length))-.15);return {...l,time:`${st.toFixed(1)}-${en.toFixed(1)}s`}});
+   const lineText=timed.map(l=>`- ${l.time} | ${l.speaker} | "${l.dialogue}" | ${$("language").value} | ${spd.name} | ${spd.emotion} | expressive clear voice`).join("\n");
+   const isLast=i===chunks.length-1,prev=i===0?"First clip; establish the story world.":`Continuing from previous clip: ${chunks[i-1].slice(-130)}. Match the previous clip's final pose, screen direction and background.`;
+   const setting=$("reference").value.trim()||"A colourful, welcoming Indian neighbourhood / home setting, warm saturated palette, consistent props and soft lighting.";
+   const pop=popup?(isLast&&mood==="Moral"?'["MORAL / LESSON" in large clear text, hold 3–6 seconds, soft fade]':`["${mood==="Funny"?"OOPS!":mood==="Sad"?"Aww":mood==="Magical"?"WOW!":"!"}" at ${Math.max(.5,actualDuration-1).toFixed(1)}s, mood-matched colour, pop/fade animation]`):"None; do not generate text.";
+   const prompt=`CLIP ${i+1} of ${chunks.length} | Duration: ${actualDuration} seconds (tool maximum ${clip}s) | Aspect: ${setup.format}\n\nSTYLE: High-quality clean 2D cartoon animation, smooth thick outlines, bright saturated colours, soft cel shading, expressive faces, bouncy fluid movement. Maintain identical art style, colour palette and line thickness in every clip.\n\nCONTINUITY: ${prev} Same character faces, body proportions, hair, accessories and outfits. Outfits NEVER change.\n\nCHARACTERS (LOCKED):\n${bible}\n\nSETTING: ${setting} Keep the location, props and lighting coherent with this clip; do not introduce unnecessary characters.\n\nCAMERA: Medium shot for readable dialogue and lip-sync; use a gentle push-in or short reaction close-up only when useful. Keep camera angle and screen direction consistent with the previous clip.\n\nTIMELINE:\n${timelineFor(actualDuration,timed)}\n\nSCRIPT PART (exact words; do not rewrite):\n${chunk}\n\nDIALOGUE (voice):\n${lineText}\n\nSOUND EFFECTS (timed):\n- 0.5s: soft scene ambience / transition whoosh\n- ${Math.max(1,actualDuration/2).toFixed(1)}s: ${assets.sfx}\n- ${(actualDuration-.7).toFixed(1)}s: reaction chime / soft ending sound\n\nBACKGROUND MUSIC: ${music?assets.music:"No background music. Keep dialogue clean and clear."}\n\nPOPUP TEXT: ${pop}\n\nNEGATIVE: No realistic human faces, no photorealism, no 3D render, no beard, no moustache, no gore, no blood, no weapons, no brand names or logos, no watermark, no spelling errors, no outfit change, no face change, no hairstyle change, no extra characters, no distorted hands, no flicker, no inconsistent art style. Do not add, delete or replace any script words.`;
+   prompts.push(prompt);clipRows.push({i:i+1,chunk,n:words(chunk),duration:actualDuration,speed:spd.name});
+ });
+ const corrections="Koi spelling galti automatically nahi badli gayi. Script ke original shabd aur order ko jaisa diya gaya tha waisa hi rakha gaya hai. Agar kisi spelling par shak ho, use manually check karein.";
+ $("summary").innerHTML=`<p><b>Tool:</b> ${setup.tool} · <b>Format:</b> ${setup.format} · <b>Clip maximum:</b> ${clip}s · <b>Requested total:</b> ${setup.total}s</p><p><b>Generated clips:</b> ${chunks.length} · <b>Script words:</b> ${totalWords} · <b>Estimated duration:</b> ${clipRows.reduce((a,b)=>a+b.duration,0)}s</p>`;
+ $("spelling").textContent=corrections;
+ $("coverage").innerHTML=`<table><thead><tr><th>Clip</th><th>Script ka exact hissa</th><th>Words</th><th>Duration</th><th>Speed</th></tr></thead><tbody>${clipRows.map(r=>`<tr><td>${r.i}</td><td>${escapeHtml(r.chunk)}</td><td>${r.n}</td><td>${r.duration}s</td><td>${r.speed}</td></tr>`).join("")}</tbody></table>`;
+ $("bible").textContent=bible;
+ $("clips").innerHTML=prompts.map((p,i)=>`<details class="clip"><summary>CLIP ${i+1} of ${prompts.length} · ${clipRows[i].duration}s · ${clipRows[i].n} words</summary><div class="inside"><pre class="prompt">${escapeHtml(p)}</pre><button data-copy="${i}">Copy Clip ${i+1}</button></div></details>`).join("");
+ $("clips").querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>copy(prompts[+b.dataset.copy],b));
+ const totalGenerated=clipRows.reduce((a,b)=>a+b.duration,0);
+ $("finalCheck").innerHTML=`<p class="success">✓ Character Bible poori har clip prompt mein repeat hui.</p><p class="success">✓ Script coverage: ${totalWords} words; prompts mein exact script parts included.</p><p>✓ Dialogue speaker, timing, language, speed, emotion aur voice detail diya gaya.</p><p>✓ Mood ke mutabik SFX, music aur popup set kiya gaya.</p><p>✓ Continuity line, negative block aur ending frame included.</p><p class="${totalGenerated>setup.total?'warning':'success'}">Requested total: ${setup.total}s · Generated estimate: ${totalGenerated}s ${totalGenerated>setup.total?'— requested duration se zyada. Total duration match karne ke liye script chhoti karein ya total seconds badhayein.':''}</p><p class="muted">Note: HTML browser mein prompts banata hai; historical facts ka live web verification nahi karta. Historical kahani ke facts ko prompt use karne se pehle verify karein. Tool ka apna watermark prompt se remove nahi hota; clean export/crop ki zaroorat ho sakti hai.</p>`;
+ allPrompts=prompts;outputText=`SPELLING REPORT\n${corrections}\n\nSCRIPT COVERAGE\n${clipRows.map(r=>`Clip ${r.i} (${r.duration}s, ${r.n} words): ${r.chunk}`).join("\n")}\n\nCHARACTER BIBLE\n${bible}\n\n${prompts.join("\n\n"+'='.repeat(70)+"\n\n")}`;
+ show("output");$("output").scrollIntoView({behavior:"smooth"});
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function copy(t,b){navigator.clipboard?.writeText(t).then(()=>{const old=b.textContent;b.textContent="Copied!";setTimeout(()=>b.textContent=old,1200)}).catch(()=>alert("Copy support nahi mila. Prompt select karke copy karein."))}
+$("generate").onclick=generate;
+$("copyAll").onclick=e=>copy(outputText,e.currentTarget);
+$("downloadTxt").onclick=()=>{const blob=new Blob([outputText],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="2D-Cartoon-Master-Prompts.txt";a.click();URL.revokeObjectURL(url)};
+$("editAgain").onclick=()=>{$("output").classList.add("hidden");$("step3").scrollIntoView({behavior:"smooth"})};
+</script>
+</body></html>
